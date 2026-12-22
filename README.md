@@ -10,12 +10,14 @@ This is an example, not production software. The data describes medicines. It is
 
 - The key stays on the server. It is read from `OUSHODH_API_KEY` and never written to a file.
 - Store IDs, not answers. The output holds the `uuid` only: no generic name, price or brand copied from the API.
-- The matching rule. Search the brand (limit 50). Keep answers whose brand, strength, dosage form and maker fit.
+- The matching rule. Search the brand, 10 rows a page. Search lists the exact brand first, so the next page is
+  read only while the last row still has that brand. Keep answers whose brand, strength, dosage form and maker fit.
   Brand, strength and form are compared with spaces and case removed. Short forms (Tab, Cap, Syp, Susp, Inj) are
   expanded first. The maker is compared by "starts with". Exactly one fit is `matched`, several is `review`,
   none is `none`. The first result is never taken only because it ranks first.
-- Errors and limits. The SDK waits and retries when the API answers `429` (here `max_retries=5`). Any other API
-  error stops the command with a short message, and a rerun carries on where it stopped.
+- Errors and limits. The SDK waits and retries when the API answers `429 rate_limited` (here `max_retries=5`). Any
+  other API error, a used-up daily or monthly limit included, stops the command with a short
+  message, and a rerun carries on where it stopped.
 
 ## Setup
 
