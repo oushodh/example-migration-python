@@ -12,7 +12,7 @@ DEFAULT_BASE_URL = "https://api.oushodh.dev"
 
 
 def make_client():
-    """The key comes from OUSHODH_API_KEY. The SDK waits and retries on 429 by itself."""
+    """The key comes from OUSHODH_API_KEY. The SDK waits and retries on 429 rate_limited by itself."""
     return Oushodh(base_url=os.environ.get("OUSHODH_BASE_URL") or DEFAULT_BASE_URL, max_retries=5)
 
 
