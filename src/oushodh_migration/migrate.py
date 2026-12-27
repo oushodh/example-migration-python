@@ -5,7 +5,7 @@ import os
 
 from .matching import match_row
 
-NEEDED = ("sku", "brand", "strength", "form", "maker")
+NEEDED = ("sku", "brand", "strength", "form", "manufacturer")
 ADDED = ("oushodh_uuid", "match_status", "candidates")
 
 

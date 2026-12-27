@@ -20,7 +20,7 @@ def fits(row, medicine):
         squash(medicine.get("brand")) == squash(row["brand"])
         and squash(medicine.get("strength")) == squash(row["strength"])
         and squash(medicine.get("dosage_form")) == squash_form(row["form"])
-        and squash((medicine.get("manufacturer") or {}).get("name")).startswith(squash(row["maker"]))
+        and squash((medicine.get("manufacturer") or {}).get("name")).startswith(squash(row["manufacturer"]))
     )
 
 

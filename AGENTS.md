@@ -9,6 +9,6 @@ A Python command, run with uv, that matches a stock list to Oushodh medicine IDs
 - Never match on a close spelling: a similar name can be a different medicine.
 - Search each row. Never page through the whole list: no `medicines()` or `manufacturers()`.
 - Keep the output after every row, so a stopped run can carry on. Do not retry `quota_exceeded` or a `daily_*` code.
-- Write "manufacturer" in text. The CSV column is `maker`. Fields are listed at https://oushodh.dev/docs/get-a-medicine: do not invent one.
+- Fields are listed at https://oushodh.dev/docs/get-a-medicine: do not invent one.
 
 Commands: `uv run --env-file .env match <in.csv> <out.csv>`, `uv run pytest` (no network), `uvx ruff@0.17.4 check`.

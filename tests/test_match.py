@@ -52,7 +52,7 @@ class FakeClient:
 
 
 def row(**kw):
-    return {"sku": "1", "brand": "Napa", "strength": "500 mg", "form": "Tab", "maker": "Beximco", "price": "1", **kw}
+    return {"sku": "1", "brand": "Napa", "strength": "500 mg", "form": "Tab", "manufacturer": "Beximco", "price": "1", **kw}
 
 
 def test_matched_with_short_form_and_spacing():
@@ -60,7 +60,7 @@ def test_matched_with_short_form_and_spacing():
 
 
 def test_review_when_several_fit():
-    assert match_row(FakeClient(), row(brand="Singlin", strength="0.5 mg", maker="Renata")) == (
+    assert match_row(FakeClient(), row(brand="Singlin", strength="0.5 mg", manufacturer="Renata")) == (
         "review",
         ["u-a", "u-b"],
     )
@@ -75,14 +75,14 @@ def test_a_fit_past_the_first_ten_rows_is_found_and_paging_stops_after_the_brand
 
 def test_none_when_form_or_manufacturer_does_not_fit():
     assert match_row(FakeClient(), row(brand="Napa Extend", strength="665 mg"))[0] == "none"
-    assert match_row(FakeClient(), row(brand="Monas", strength="10 mg", maker="ACME"))[0] == "none"
+    assert match_row(FakeClient(), row(brand="Monas", strength="10 mg", manufacturer="ACME"))[0] == "none"
 
 
 def test_none_for_blank_brand():
     assert match_row(FakeClient(), row(brand=""))[0] == "none"
 
 
-HEADER = "sku,brand,strength,form,maker,price\n"
+HEADER = "sku,brand,strength,form,manufacturer,price\n"
 LIST = HEADER + "1,Napa,500 mg,Tab,Beximco,1\n2,Singlin,0.5 mg,Tab,Renata,6\n"
 
 
@@ -137,7 +137,7 @@ def test_a_list_from_excel_with_a_mark_at_the_start_is_read(files):
 @pytest.mark.parametrize(
     ("text", "message"),
     [
-        ("sku,brand\n1,Napa\n", "no column strength, form, maker"),
+        ("sku,brand\n1,Napa\n", "no column strength, form, manufacturer"),
         (HEADER + ",Napa,500 mg,Tab,Beximco,1\n", "Row 1 .* needs a SKU of its own"),
         (LIST + "1,Seclo,20 mg,Cap,Square,7\n", "Row 3 .* needs a SKU of its own"),
         (HEADER + "1,Napa,500 mg,Tab,Beximco,1,extra\n", "Row 1 .* more cells than the header"),

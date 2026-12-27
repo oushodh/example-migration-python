@@ -23,7 +23,7 @@ You need [uv](https://docs.astral.sh/uv/). It finds Python 3.10 or newer, or dow
    uv run --env-file .env match data/stock-list.csv out.csv
    ```
 
-To use your own list, give it the columns `sku`, `brand`, `strength`, `form`, `maker` (the manufacturer) and `price`. Other
+To use your own list, give it the columns `sku`, `brand`, `strength`, `form`, `manufacturer` and `price`. Other
 columns are copied as they are. Each row needs a SKU of its own. In Excel, save the list as "CSV UTF-8".
 
 ## What you get
