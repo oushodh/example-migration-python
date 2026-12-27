@@ -15,12 +15,12 @@ def squash_form(text):
 
 
 def fits(row, medicine):
-    """Brand, strength and dosage form must be equal. The maker only has to start the DGDA name."""
+    """Brand, strength and dosage form must be equal. The DGDA name of the manufacturer only has to start with ours."""
     return (
         squash(medicine.get("brand")) == squash(row["brand"])
         and squash(medicine.get("strength")) == squash(row["strength"])
         and squash(medicine.get("dosage_form")) == squash_form(row["form"])
-        and squash((medicine.get("manufacturer") or {}).get("name")).startswith(squash(row["maker"]))
+        and squash((medicine.get("manufacturer") or {}).get("name")).startswith(squash(row["manufacturer"]))
     )
 
 
