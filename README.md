@@ -17,7 +17,7 @@ You need [uv](https://docs.astral.sh/uv/). It finds Python 3.10 or newer, or dow
 2. Get a free key at https://app.oushodh.dev/keys and put it in `.env`, after `OUSHODH_API_KEY=`.
 
 3. Match the list that comes with the code. The first run also installs the packages. The list has 20 rows. A free key
-   takes 10 requests a minute, so the command pauses in between.
+   takes 30 searches a minute, so the command waits when a longer list goes over that.
 
    ```sh
    uv run --env-file .env match data/stock-list.csv out.csv
