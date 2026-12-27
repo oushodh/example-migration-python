@@ -1,52 +1,21 @@
-"""match <in.csv> <out.csv>: add oushodh_uuid, match_status and candidates to a stock list."""
+"""match <in.csv> <out.csv>: adds oushodh_uuid, match_status and candidates to a stock list."""
 
-import csv
 import os
 import sys
 
 from oushodh import Oushodh, OushodhError
 
-from .matching import match_row
+from .migrate import migrate
 
-DEFAULT_BASE_URL = "https://api.oushodh.dev"
+NO_KEY = "Set OUSHODH_API_KEY in .env, then start again. Get a free key: https://app.oushodh.dev/keys"
 
 
 def make_client():
-    """The key comes from OUSHODH_API_KEY. The SDK waits and retries on 429 rate_limited by itself."""
-    return Oushodh(base_url=os.environ.get("OUSHODH_BASE_URL") or DEFAULT_BASE_URL, max_retries=5)
-
-
-def run(client, src, out):
-    with open(src, newline="", encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
-
-    done = {}
-    if os.path.exists(out):
-        with open(out, newline="", encoding="utf-8") as f:
-            done = {r["sku"]: r for r in csv.DictReader(f)}
-
-    fields = list(rows[0]) + ["oushodh_uuid", "match_status", "candidates"]
-    counts = {"matched": 0, "review": 0, "none": 0}
-
-    with open(out, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=fields)
-        w.writeheader()
-        for row in rows:
-            if row["sku"] in done:  # matched on an earlier run: no new search
-                w.writerow(done[row["sku"]])
-                counts[done[row["sku"]]["match_status"]] += 1
-                continue
-            status, found = match_row(client, row)
-            counts[status] += 1
-            w.writerow({
-                **row,
-                "oushodh_uuid": found[0] if status == "matched" else "",
-                "match_status": status,
-                "candidates": " ".join(found) if status == "review" else "",
-            })
-            f.flush()
-
-    return counts
+    """None without a key. Nobody waits for a page here, so the SDK may wait the whole Retry-After of a rate_limited."""
+    if not os.environ.get("OUSHODH_API_KEY"):
+        return None
+    base_url = os.environ.get("OUSHODH_BASE_URL") or "https://api.oushodh.dev"
+    return Oushodh(base_url=base_url, timeout=8.0, max_retries=5)
 
 
 def main(argv=None):
@@ -54,13 +23,30 @@ def main(argv=None):
     if len(argv) != 2:
         print("usage: match <in.csv> <out.csv>", file=sys.stderr)
         return 2
-    try:
-        counts = run(make_client(), *argv)
-    except OushodhError as error:
-        print(f"Oushodh error: {error.message} (status {error.status})", file=sys.stderr)
+    source, output = argv
+    client = make_client()
+    if client is None:
+        print(NO_KEY, file=sys.stderr)
         return 1
-    print(f"matched {counts['matched']}, review {counts['review']}, none {counts['none']}")
-    return 0
+
+    try:
+        counts = migrate(client, source, output, print)
+    except OushodhError as error:
+        reason = f"{error.message} (status {error.status}, code {error.code})" if error.status else error.message
+    except (OSError, ValueError) as error:
+        reason = str(error)
+    except KeyboardInterrupt:
+        reason = "you pressed Ctrl+C"
+    else:
+        print(f"\nmatched {counts['matched']}, review {counts['review']}, none {counts['none']}")
+        print(f"copied from an earlier run: {counts['copied']}")
+        print(f'The result is in {output}. A person picks one of the candidates for each "review" row.')
+        return 0
+
+    print(f"Stopped: {reason}", file=sys.stderr)
+    if os.path.exists(output):
+        print(f"The rows that are done are in {output}. Run the same command again to carry on.", file=sys.stderr)
+    return 1
 
 
 if __name__ == "__main__":
